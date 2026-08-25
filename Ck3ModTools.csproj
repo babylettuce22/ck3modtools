@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- WinExe so the window is the whole program: there is no CLI front end here, and a console
+         flashing up behind the form is noise. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+
+    <!-- Lets the project restore and compile on a non-Windows machine (CI, a Linux dev box). It
+         still only *runs* on Windows; this only stops the SDK from refusing the reference pack. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>CK3 Mod Tools</Product>
+    <AssemblyTitle>CK3 Mod Tools</AssemblyTitle>
+    <Company>babylettuce22</Company>
+    <Authors>babylettuce22</Authors>
+    <Description>Browse, parse, visualise and edit Crusader Kings III events in a mod or in the base game.</Description>
+    <RepositoryUrl>https://github.com/babylettuce22/ck3modtools</RepositoryUrl>
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+  </PropertyGroup>
+
+</Project>
