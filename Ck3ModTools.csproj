@@ -16,6 +16,13 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The test project sits in a subfolder and compiles the core sources into itself, so the
+         default glob would otherwise pull its runner (and a second Main) into the app. -->
+    <Compile Remove="Ck3ModTools.Tests/**" />
+    <None Remove="Ck3ModTools.Tests/**" />
+  </ItemGroup>
+
   <PropertyGroup>
     <Product>CK3 Mod Tools</Product>
     <AssemblyTitle>CK3 Mod Tools</AssemblyTitle>

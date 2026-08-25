@@ -184,6 +184,12 @@ public sealed class VanillaVocabulary
             return;
         }
 
+        // Two of CK3's schemas put modifier terms at the top of the block rather than inside a
+        // nested `modifier = { }`: a trait writes `martial = 2` directly, and a static modifier
+        // definition writes its whole effect that way. Those files are read with the skip-list
+        // below instead of the carrier rule.
+        var topLevelFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "traits", "modifiers" };
+
         foreach (string path in Directory.EnumerateFiles(Root.CommonDir, "*.txt", SearchOption.AllDirectories))
         {
             PdxDocument document;
@@ -192,28 +198,33 @@ public sealed class VanillaVocabulary
 
             FilesRead++;
 
+            bool topLevel = topLevelFolders.Contains(
+                System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)) ?? "");
+
             foreach (var root in document.Roots)
             {
+                if (topLevel && root.HasBlock) Collect(root, NotAModifier);
+
                 foreach (var node in root.Descendants())
+                    if (node.HasBlock && carriers.Contains(node.KeyText)) Collect(node, WeightKeys);
+            }
+
+            void Collect(PdxNode block, HashSet<string> skip)
+            {
+                foreach (var term in block.Children)
                 {
-                    if (!node.HasBlock || !carriers.Contains(node.KeyText)) continue;
+                    if (term.IsBare || term.HasBlock) continue;
 
-                    foreach (var term in node.Children)
-                    {
-                        if (term.IsBare || term.HasBlock) continue;
+                    // A modifier line is always `name = <number>`. Requiring that is what keeps
+                    // `modifier = { factor = 2 always = yes }` weight blocks out of the list.
+                    if (!IsNumeric(term.ValueText)) continue;
 
-                        // A modifier line is always `name = <number>`. Requiring that is what keeps
-                        // `modifier = { factor = 2 always = yes }` weight blocks out of the list.
-                        if (!IsNumeric(term.ValueText)) continue;
-                        if (term.KeyText is "factor" or "add" or "value" or "desc" or "trigger") continue;
+                    string key = term.KeyText;
+                    if (key.Length == 0 || key.StartsWith('@') || skip.Contains(key)) continue;
 
-                        string key = term.KeyText;
-                        if (key.Length == 0 || key.StartsWith('@')) continue;
-
-                        counts[key] = counts.TryGetValue(key, out var seen)
-                            ? (seen.Uses + 1, seen.File)
-                            : (1, path);
-                    }
+                    counts[key] = counts.TryGetValue(key, out var seen)
+                        ? (seen.Uses + 1, seen.File)
+                        : (1, path);
                 }
             }
         }
@@ -221,8 +232,36 @@ public sealed class VanillaVocabulary
         Store(Modifiers, ModifierDescription, counts);
     }
 
+    /// <summary>Keys inside a weight block that are the weight itself rather than a modifier.</summary>
+    private static readonly HashSet<string> WeightKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "factor", "add", "value", "desc", "trigger",
+    };
+
+    /// <summary>
+    /// Numeric fields of the trait and static-modifier schemas that are not modifiers.
+    ///
+    /// A hand-written list, which is exactly what the rest of this file exists to avoid — so it is
+    /// worth saying why this one is acceptable. It never gates whether an identifier <em>exists</em>;
+    /// it only decides whether a term appears in a browse list. Being wrong here costs a spurious
+    /// row that a modder will recognise as not-a-modifier, or a missing row for a term that is
+    /// picked up anyway from the thousands of ordinary <c>modifier = { }</c> blocks elsewhere. That
+    /// is a very different failure from inventing an identifier a save game then references.
+    /// </summary>
+    private static readonly HashSet<string> NotAModifier = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // Trait schema.
+        "index", "birth", "random_creation", "inherit_chance", "desirability", "level",
+        "both_parent_has_trait_inherit_chance", "minimum_age", "maximum_age", "ruler_designer_cost",
+        "same_opinion", "same_opinion_if_same_faith", "opposite_opinion", "same_faith_opinion",
+
+        // Static modifier schema.
+        "icon", "stacking", "scale",
+    };
+
     private const string ModifierDescription =
-        "Modifier terms harvested from every modifier block under common/. These are engine-side and " +
+        "Modifier terms harvested from every modifier block under common/, plus the bodies of traits and " +
+        "static modifiers, which write theirs at the top level. These are engine-side and " +
         "declared nowhere, so the count is how many times the base game uses each — a high count means " +
         "it is well established, a count of one is worth checking against the file it came from.";
 

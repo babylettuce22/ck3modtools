@@ -1,0 +1,2 @@
+intrigue = { icon = { reference = "gfx/intrigue.dds" } }
+default  = { icon = { reference = "gfx/default.dds" } }

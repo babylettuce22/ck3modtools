@@ -1,0 +1,103 @@
+﻿namespace = tst
+
+# A plain character event with three options, one of which loops back.
+tst.0001 = {
+	type = character_event
+	title = tst.0001.t
+	desc = tst.0001.desc
+	theme = intrigue
+	override_background = { reference = throne_room }
+
+	left_portrait = {
+		character = root
+		animation = shock
+	}
+
+	trigger = {
+		is_adult = yes
+		NOT = { has_trait = paranoid }
+		any_vassal = { count >= 2 }
+	}
+
+	immediate = {
+		save_scope_as = plotter
+		if = {
+			limit = { gold >= 100 }
+			trigger_event = { id = tst.0002 days = 3 }
+		}
+		else = {
+			trigger_event = tst.0003
+		}
+	}
+
+	option = {		# Accept
+		name = tst.0001.a
+		add_gold = -50
+		trigger_event = { id = tst.0004 days = { 5 10 } }
+	}
+
+	option = {
+		name = tst.0001.b
+		trigger = { has_trait = brave }
+		random_list = {
+			50 = { trigger_event = tst.0005 }
+			50 = {
+				modifier = { factor = 2 has_trait = ambitious }
+				trigger_event = { id = tst.0001 years = 1 }
+			}
+		}
+	}
+
+	option = {
+		name = { text = tst.0001.c trigger = { is_ai = no } }
+		fallback = yes
+	}
+
+	after = {
+		trigger_event = { id = tst.0006 months = 2 }
+	}
+}
+
+# Hidden plumbing event.
+tst.0002 = {
+	type = character_event
+	hidden = yes
+
+	immediate = {
+		every_vassal = {
+			limit = { opinion = { target = root value <= -20 } }
+			add_character_modifier = { modifier = grieving_modifier years = 5 }
+		}
+		trigger_event = tst.0003
+	}
+}
+
+tst.0003 = { type = character_event  title = tst.0003.t  desc = tst.0003.desc  theme = default
+	option = { name = tst.0003.a }
+}
+
+tst.0004 = {
+	type = letter_event
+	opening = tst.0004.opening
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_trait = greedy }
+				desc = tst.0004.greedy
+			}
+			desc = tst.0004.desc
+		}
+	}
+	option = { name = tst.0004.a }
+}
+
+tst.0005 = { type = character_event  title = tst.0005.t  desc = tst.0005.desc
+	option = { name = tst.0005.a  trigger_event = vanilla_ns.9999 }
+}
+
+tst.0006 = {
+	type = character_event
+	title = tst.0006.t
+	desc = tst.0006.desc
+	option = { name = tst.0006.a }
+}

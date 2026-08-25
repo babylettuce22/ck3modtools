@@ -1,0 +1,2 @@
+@base = 10
+my_effect = { add_gold = @base }

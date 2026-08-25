@@ -1,0 +1,7 @@
+﻿brave = {
+	index = 1
+	martial = 2
+	prowess = 4
+	monthly_prestige = 0.15
+}
+paranoid = { index = 2  intrigue = 3  monthly_income = -0.1 }

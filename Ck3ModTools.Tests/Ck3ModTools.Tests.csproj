@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+
+    <!-- Plain net8.0, not net8.0-windows. The core (the parser, the event model, the link
+         scanner, the graph layout and the vocabulary harvester) touches no Windows API, so it can
+         be checked on any machine and in CI without a Windows runner. Only the UI needs Windows,
+         and the UI is what these checks deliberately do not cover. -->
+    <TargetFramework>net8.0</TargetFramework>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Ck3ModTools.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+
+    <!-- The core is compiled into this assembly rather than referenced, because a ProjectReference
+         to a net8.0-windows project cannot be resolved off Windows and that would defeat the point
+         of the target framework above. -->
+    <Compile Include="..\Clausewitz\**\*.cs" />
+    <Compile Include="..\Game\**\*.cs" />
+    <Compile Include="..\Events\**\*.cs" />
+    <Compile Include="..\Vocabulary\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixture\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -53,11 +53,16 @@ public sealed class Localization
 
         foreach (string path in Directory.EnumerateFiles(dir, "*.yml", SearchOption.AllDirectories))
         {
-            // localization/english/... and localization/replace/english/... both count.
+            // Two layouts are both normal. The documented one puts files in a language folder --
+            // localization/english/, and localization/replace/english/ for an override. The other
+            // is a mod that drops `foo_l_english.yml` straight into localization/ and relies on the
+            // suffix; the game loads those too, so refusing them would hide half a mod's text.
             string relative = path[dir.Length..].Replace('\\', '/');
-            if (!relative.Contains('/' + language + '/', StringComparison.OrdinalIgnoreCase) &&
-                !relative.Contains(language + '_', StringComparison.OrdinalIgnoreCase))
-                continue;
+            bool inLanguageFolder = relative.Contains('/' + language + '/', StringComparison.OrdinalIgnoreCase);
+            bool namedForLanguage = Path.GetFileNameWithoutExtension(path)
+                .EndsWith("_l_" + language, StringComparison.OrdinalIgnoreCase);
+
+            if (!inLanguageFolder && !namedForLanguage) continue;
 
             try { loc.ReadFile(path); }
             catch (IOException) { /* A file we cannot open costs us its keys and nothing else. */ }

@@ -71,6 +71,15 @@ public sealed class EventGraph
     public RectangleF Extent { get; private set; }
 
     /// <summary>
+    /// True when the expansion hit its node cap and stopped early.
+    ///
+    /// Worth surfacing rather than silently cropping: a graph that is missing half a chain looks
+    /// exactly like a chain that ends there, and a modder who cannot tell the two apart will
+    /// conclude the wrong thing about their mod.
+    /// </summary>
+    public bool Truncated { get; private set; }
+
+    /// <summary>
     /// Grows a graph outward from <paramref name="seeds"/>.
     ///
     /// <paramref name="hops"/> is how far to follow links away from the seed set, in both
@@ -78,8 +87,12 @@ public sealed class EventGraph
     /// fires, and a modder tracing "where does this come from" needs the former. Zero means the
     /// seeds and the links strictly between them, which is what the by-file and by-namespace views
     /// want.
+    ///
+    /// <paramref name="maxNodes"/> is a legibility bound, not a performance one. Some vanilla
+    /// namespaces reach a thousand events through two hops, and no layout of a thousand boxes tells
+    /// anyone anything; the graph stops growing there and says it did.
     /// </summary>
-    public static EventGraph Build(EventDatabase database, IEnumerable<Ck3Event> seeds, int hops)
+    public static EventGraph Build(EventDatabase database, IEnumerable<Ck3Event> seeds, int hops, int maxNodes = 350)
     {
         var graph = new EventGraph();
 
@@ -103,7 +116,10 @@ public sealed class EventGraph
         var frontier = new List<string>();
 
         foreach (var seed in seeds)
+        {
+            if (included.Count >= maxNodes) { graph.Truncated = true; break; }
             if (included.Add(seed.Id)) frontier.Add(seed.Id);
+        }
 
         for (int hop = 0; hop < hops && frontier.Count > 0; hop++)
         {
@@ -111,10 +127,17 @@ public sealed class EventGraph
 
             foreach (string id in frontier)
             {
+                if (included.Count >= maxNodes) { graph.Truncated = true; break; }
+
                 if (database.ById(id) is { } @event)
+                {
                     foreach (var link in @event.Links)
                         if (link.TargetId.Length > 0 && included.Add(link.TargetId)) next.Add(link.TargetId);
+                }
 
+                // Backwards as well as forwards: an event that fires the seed is as much part of
+                // the chain as one the seed fires, and "where does this come from" is the question
+                // a modder most often cannot answer by reading a single file.
                 if (incoming.TryGetValue(id, out var sources))
                     foreach (var link in sources)
                         if (included.Add(link.SourceId)) next.Add(link.SourceId);

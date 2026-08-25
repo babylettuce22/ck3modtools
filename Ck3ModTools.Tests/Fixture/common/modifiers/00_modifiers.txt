@@ -1,0 +1,4 @@
+grieving_modifier = {
+	icon = stress_negative
+	modifier = { monthly_income = -0.25  stress_gain_mult = 0.2  martial = -1 }
+}
