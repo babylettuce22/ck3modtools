@@ -4,16 +4,13 @@
     <!-- WinExe so the window is the whole program: there is no CLI front end here, and a console
          flashing up behind the form is noise. -->
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>$(Ck3TargetFramework)-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
 
     <!-- Lets the project restore and compile on a non-Windows machine (CI, a Linux dev box). It
          still only *runs* on Windows; this only stops the SDK from refusing the reference pack. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
 
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>

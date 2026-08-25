@@ -14,8 +14,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
       - run: dotnet run --project Ck3ModTools.Tests --configuration Release
+
+  corpus:
+    # The fixture mod is written to cover constructs. This is written by someone who did not know
+    # what the parser would find hard, which is what makes it the better test -- and round-tripping
+    # is the check that decides whether the app will let you edit a file at all.
+    name: Round-trip a real mod corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: babylettuce22/ck3procedural
+          path: corpus
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet run --project Ck3ModTools.Tests --configuration Release -- --corpus corpus/BaseFilesToCopy
 
   app:
     # The app itself only builds where the WindowsDesktop SDK is.
@@ -25,5 +42,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
       - run: dotnet build Ck3ModTools.csproj --configuration Release

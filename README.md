@@ -79,15 +79,15 @@ survive untouched, and undoing every change restores the file byte for byte.
 
 ## Building and running
 
-Requires the .NET SDK and Windows to run (WinForms).
+Requires the .NET 10 SDK, and Windows to run (WinForms).
 
 ```
 dotnet build Ck3ModTools.csproj      # the app
 dotnet run  --project Ck3ModTools    # start it
 ```
 
-The project targets `net8.0-windows`. Bump `<TargetFramework>` in `Ck3ModTools.csproj` if you want a
-newer runtime — nothing in the code depends on the version.
+Both projects take their framework from `Ck3TargetFramework` in `Directory.Build.props`, so changing
+runtime is one edit. The app appends `-windows` to it; the tests do not.
 
 ### Tests
 
@@ -95,14 +95,32 @@ newer runtime — nothing in the code depends on the version.
 dotnet run --project Ck3ModTools.Tests
 ```
 
-150 checks over a fixture mod written to look like vanilla rather than like test data: BOMs where
+163 checks over a fixture mod written to look like vanilla rather than like test data: BOMs where
 CK3 has them, tabs, comments mid-block, a `random_list`, a `first_valid` description, an event that
 fires itself, and a link to an id the mod does not declare. Every one of those broke an earlier draft
 of the parser or the link scanner, which is why they are all in one file.
 
-The test project targets plain `net8.0`, so the core is checked on any machine and in CI without a
-Windows runner. It compiles the core sources into itself rather than referencing the app project,
-because a `ProjectReference` to a `net8.0-windows` project cannot be resolved off Windows.
+The test project targets the framework without `-windows`, so the core is checked on any machine and
+in CI without a Windows runner. It compiles the core sources into itself rather than referencing the
+app project, because a `ProjectReference` to a `-windows` project cannot be resolved off Windows.
+
+#### Round-tripping your own files
+
+The fixture covers constructs. Real script is written by people who did not know what this parser
+would find hard, which makes it the better test — so point it at a real folder:
+
+```
+dotnet run --project Ck3ModTools.Tests -- --corpus "C:\...\Crusader Kings III\game"
+```
+
+It round-trips every `.txt`, `.gui` and `.mod` under the path and, for anything that fails, prints
+the first byte where the reprint diverged. **Worth doing before you trust the editor on vanilla
+files.** Anything it reports is a parser gap; until it is fixed the app marks those files read-only
+rather than risking them, so a failure is a limitation rather than a hazard.
+
+CI runs this against [ck3procedural](https://github.com/babylettuce22/ck3procedural)'s
+`BaseFilesToCopy` on every push — 87 files, 11,082 nodes, 566 KiB of hand-written and
+vanilla-derived script, currently all clean.
 
 ## Layout
 

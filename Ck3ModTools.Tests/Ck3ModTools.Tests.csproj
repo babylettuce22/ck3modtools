@@ -3,15 +3,11 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
 
-    <!-- Plain net8.0, not net8.0-windows. The core (the parser, the event model, the link
+    <!-- The bare framework, without -windows. The core (the parser, the event model, the link
          scanner, the graph layout and the vocabulary harvester) touches no Windows API, so it can
-         be checked on any machine and in CI without a Windows runner. Only the UI needs Windows,
-         and the UI is what these checks deliberately do not cover. -->
-    <TargetFramework>net8.0</TargetFramework>
-
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
+         be checked on any machine and on a Linux CI runner. Only the UI needs Windows, and the UI
+         is what these checks deliberately do not cover. -->
+    <TargetFramework>$(Ck3TargetFramework)</TargetFramework>
     <RootNamespace>Ck3ModTools.Tests</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

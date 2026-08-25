@@ -1,0 +1,14 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- The runtime both projects target, in one place so a bump is one edit.
+         The app appends -windows to it; the tests do not, because the core has no Windows
+         dependency and its checks should run on any machine and on a Linux CI runner. -->
+    <Ck3TargetFramework>net10.0</Ck3TargetFramework>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>

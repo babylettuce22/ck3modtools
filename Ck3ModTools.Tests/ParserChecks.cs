@@ -88,6 +88,23 @@ internal static class ParserChecks
         ("data functions in a string", "text = \"[ROOT.Char.GetFirstName] rides out\""),
         ("negative and decimal numbers", "m = { a = -0.5  b = +2  c = .25 }"),
         ("deeply nested", "a = { b = { c = { d = { e = { f = 1 } } } } }"),
+
+        // Constructs that appear in vanilla but not in the fixture mod. The bar for each is
+        // round-trip safety rather than a faithful tree: the parser is allowed to read `@[ x * 2 ]`
+        // as a run of loose tokens, because it never has to understand the maths -- it only has to
+        // put every byte back. Reading them as structure is what would make them dangerous.
+        ("inline maths", "a = { value = @[ base * 2 ] }"),
+        ("inline maths, no spaces", "a = { value = @[base*2] }"),
+        ("inline script parameter with default", "effect = { add_gold = $GOLD|10$ }"),
+        ("inline script conditional block", "e = {\n\t[[ISBAD]\n\t\tadd_stress = 10\n\t]\n}"),
+        ("a parameter used as a key", "x = { $ITEM$ = yes }"),
+        ("scope chain", "t = { scope:actor.house.house_head = { is_alive = yes } }"),
+        ("comparison with no spaces", "t = { gold>=100 }"),
+        ("no spaces anywhere", "a={b=1 c=2}"),
+        ("hsv colour", "c = hsv{ 0.5 0.2 0.1 }"),
+        ("block after a quoted head", "blockoverride \"icon\" { x = 1 }"),
+        ("trailing whitespace on a line", "a = 1   \n\t\nb = 2\n"),
+        ("non-ascii in a value", "name = \"\u00c6var \u00derson\"\n"),
     ];
 
     private static string Escape(string text) => text.Replace("\n", "\\n").Replace("\t", "\\t").Replace("\r", "\\r");

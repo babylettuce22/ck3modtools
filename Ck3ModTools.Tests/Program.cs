@@ -15,6 +15,10 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        // Opt-in sweep over a folder this repository does not ship -- a real mod, or a CK3 install.
+        // See CorpusCheck for why that is the more honest test of the parser.
+        if (args is ["--corpus", var corpusPath, ..]) return CorpusCheck.Run(corpusPath);
+
         string fixturePath = args.Length > 0
             ? args[0]
             : Path.Combine(AppContext.BaseDirectory, "Fixture");
